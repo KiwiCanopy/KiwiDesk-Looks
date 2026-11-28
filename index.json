@@ -13,7 +13,7 @@
       "built_on": [],
       "description": "Hard edges, monospaced, black and white.",
       "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/black-and-white-tiler.json",
-      "downloads": 20,
+      "downloads": 21,
       "file": "looks/black-and-white-tiler/look.json",
       "font_url": null,
       "id": "black-and-white-tiler",
@@ -78,7 +78,7 @@
         "warm",
         "retro"
       ],
-      "updated": "2026-11-09",
+      "updated": "2026-11-28",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -123,7 +123,7 @@
         "pastel",
         "calm"
       ],
-      "updated": "2026-11-09",
+      "updated": "2026-11-28",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -165,7 +165,7 @@
         "vibrant",
         "neon"
       ],
-      "updated": "2026-11-09",
+      "updated": "2026-11-28",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
