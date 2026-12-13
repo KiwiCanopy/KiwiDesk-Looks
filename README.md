@@ -47,6 +47,11 @@ A bot checks the file and turns your submission into a pull request.
 I look at every one before it goes live. No screenshot? CI draws a
 preview of your look the way KiwiDesk itself does.
 
+You hear back on your submission issue: once when I merge the look,
+and once more when the website shows it, with a link to its spot in
+the gallery. The site updates at most once an hour after a change, so
+going live can take up to a day.
+
 If you'd rather use git, open a pull request that adds a folder under
 `looks/` — see [CONTRIBUTING.md](CONTRIBUTING.md).
 

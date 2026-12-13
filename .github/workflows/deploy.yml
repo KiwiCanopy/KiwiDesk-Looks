@@ -2,6 +2,8 @@
 # has changed, stayed unchanged for 15 minutes, and the last rebuild is
 # at least an hour old. The annotated tag `deployed` marks the last
 # rebuild. CF_PAGES_DEPLOY_HOOK is a credential: a secret, never a file.
+# Each run then tells submitters whose look the live gallery page shows
+# (scripts/announce.py): the page itself, not the hook, says "live".
 name: Deploy
 
 on:
@@ -11,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: read
 
 concurrency:
   group: deploy
@@ -44,3 +48,15 @@ jobs:
           git tag -f -a deployed -m "Site rebuild requested"
           git push -f origin refs/tags/deployed
           echo "Site rebuild requested"
+
+  announce:
+    needs: deploy
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/announce.py live

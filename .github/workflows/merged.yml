@@ -1,0 +1,33 @@
+# Tells the submitter on their issue that the look is merged and when
+# it goes live. The owner merges, so the closed event starts this run
+# even though GITHUB_TOKEN opened the pull request.
+name: Merged
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: announce-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  merged:
+    if: >-
+      github.event.pull_request.merged &&
+      startsWith(github.event.pull_request.head.ref, 'submission/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 scripts/announce.py merged "$PR"
