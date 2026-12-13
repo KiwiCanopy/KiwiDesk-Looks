@@ -10,7 +10,9 @@
         "slim"
       ],
       "based_on": null,
-      "built_on": [],
+      "built_on": [
+        "classical-taskbar"
+      ],
       "description": "Hard edges, monospaced, black and white.",
       "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/black-and-white-tiler.json",
       "downloads": 24,
@@ -39,6 +41,55 @@
       ],
       "updated": "2026-11-09",
       "version": 3,
+      "wallpaper": null,
+      "wallpaper_url": null
+    },
+    {
+      "added": "2026-12-13",
+      "author": "texastoland",
+      "auto_tags": [
+        "light",
+        "glass",
+        "square",
+        "bottom",
+        "slim"
+      ],
+      "based_on": {
+        "author": "Maikel Hajiabadi",
+        "id": "black-and-white-tiler",
+        "name": "Black & White Tiler"
+      },
+      "built_on": [],
+      "description": "A liquid Windows taskbar in classic style.",
+      "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/classical-taskbar.json",
+      "downloads": 0,
+      "file": "looks/classical-taskbar/look.json",
+      "font_url": null,
+      "id": "classical-taskbar",
+      "image": {
+        "kind": "preview",
+        "path": "looks/classical-taskbar/preview.png"
+      },
+      "inspired_by": null,
+      "keywords": [],
+      "kiwidesk_version": "6.1.0",
+      "like_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/discussions/33",
+      "likes": 0,
+      "look_format": 6,
+      "name": "Classical Taskbar",
+      "needs_fonts": [],
+      "tags": [
+        "light",
+        "glass",
+        "square",
+        "bottom",
+        "slim",
+        "mono",
+        "minimal",
+        "retro"
+      ],
+      "updated": "2026-12-13",
+      "version": 1,
       "wallpaper": null,
       "wallpaper_url": null
     },
