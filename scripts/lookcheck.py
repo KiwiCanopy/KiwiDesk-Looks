@@ -37,6 +37,11 @@ META_KEYS = {
     "wallpaper_url",
 }
 KEYWORD = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# KiwiDesk 6.1 can export a look with its wallpaper; the gallery only
+# names and links one (meta.json), so such a file is refused.
+WALLPAPER_REFUSAL = (
+    "the look file carries a wallpaper; export it again without the "
+    "wallpaper and name or link it in the Wallpaper fields instead")
 # preview.png is drawn by scripts/previews.py after a merge.
 ALLOWED_FILES = {"look.json", "meta.json", "screenshot.png", "preview.png"}
 
@@ -117,12 +122,28 @@ def check_gaps(path, value, errors):
                 errors.append(f"style {path}.{part}.{side} must be 0-500")
 
 
+def style_rule(path, fmt):
+    """The rule for a style path in a look written at format fmt: a
+    retired path stays valid below the format that retired it, as
+    KiwiDesk drops it on import."""
+    rule = SCHEMA["style"].get(path)
+    if rule is not None:
+        return rule
+    retired = SCHEMA["retired_style"].get(path)
+    if retired is not None and is_number(fmt) and fmt < retired["before"]:
+        return retired
+    return None
+
+
 def check_look(data, errors):
     """The look file's own shape: data only, every key known."""
     if not isinstance(data, dict):
         errors.append("look.json must be a JSON object")
         return
-    for key in sorted(set(data) - LOOK_KEYS):
+    if "wallpapers" in data or (isinstance(data.get("look"), dict)
+                                and "wallpaper" in data["look"]):
+        errors.append(WALLPAPER_REFUSAL)
+    for key in sorted(set(data) - LOOK_KEYS - {"wallpapers"}):
         errors.append(f"look.json has an unknown key: {key}")
     fmt = data.get("format")
     if not isinstance(fmt, int) or isinstance(fmt, bool) or fmt < 1:
@@ -160,7 +181,7 @@ def check_body(data, errors):
     if not isinstance(body, dict):
         errors.append("look.json needs a look object")
         return
-    for key in sorted(set(body) - LOOK_BODY_KEYS):
+    for key in sorted(set(body) - LOOK_BODY_KEYS - {"wallpaper"}):
         errors.append(f"look has an unknown key: {key}")
     plain_text(body.get("name"), "look name", 40, errors)
     if isinstance(body.get("name"), str):
@@ -173,8 +194,9 @@ def check_body(data, errors):
     if not isinstance(style, dict) or not style:
         errors.append("look needs a non-empty style map")
     else:
+        fmt = data.get("format")
         for path, value in sorted(style.items()):
-            rule = SCHEMA["style"].get(path)
+            rule = style_rule(path, fmt)
             if rule is None:
                 errors.append(f"style {path} is not a look setting")
             else:

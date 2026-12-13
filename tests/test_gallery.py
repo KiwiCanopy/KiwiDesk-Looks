@@ -122,6 +122,61 @@ class LookcheckTests(unittest.TestCase):
         errs = self.broken(lambda l: l.update({"format": 99}))
         self.assertTrue(any("newer" in e for e in errs), errs)
 
+    def test_format_6_keys_are_checked(self):
+        def edit(look):
+            look["format"] = 6
+            look["look"]["style"].update({
+                "kiwishelf.handle_thickness": 4,
+                "animations.on_reveal": True,
+            })
+            look["look"]["colors"]["kiwishelf.handle_color"] = "#0A84FF"
+        self.assertEqual(self.broken(edit), [])
+
+    def test_handle_color_may_be_automatic(self):
+        def edit(look):
+            look["format"] = 6
+            look["look"]["colors"]["kiwishelf.handle_color"] = ""
+        self.assertEqual(self.broken(edit), [])
+
+    def test_handle_thickness_is_refused_out_of_range(self):
+        def edit(look):
+            look["format"] = 6
+            look["look"]["style"]["kiwishelf.handle_thickness"] = 7
+        self.assertIn("style kiwishelf.handle_thickness must be between "
+                      "2 and 6", self.broken(edit))
+
+    def test_retired_durations_pass_below_format_5(self):
+        def edit(look):
+            look["format"] = 4
+            look["look"]["style"].update({
+                "animations.duration": 300,
+                "animations.reveal_duration": 0,
+            })
+        self.assertEqual(self.broken(edit), [])
+
+    def test_retired_durations_are_refused_from_format_5(self):
+        def edit(look):
+            look["format"] = 5
+            look["look"]["style"]["animations.duration"] = 300
+        self.assertIn("style animations.duration is not a look setting",
+                      self.broken(edit))
+
+    def test_retired_duration_values_are_still_checked(self):
+        def edit(look):
+            look["look"]["style"]["animations.duration"] = 9000
+        self.assertIn("style animations.duration must be between 0 and "
+                      "5000", self.broken(edit))
+
+    def test_a_look_carrying_its_wallpaper_is_refused(self):
+        name = "a" * 64 + ".png"
+
+        def edit(look):
+            look["format"] = 6
+            look["look"]["wallpaper"] = name
+            look["wallpapers"] = {name: "iVBORw0KGgo="}
+        errs = self.broken(edit)
+        self.assertEqual(errs, [lookcheck.WALLPAPER_REFUSAL])
+
     def test_missing_author_is_refused(self):
         errs = self.broken(lambda l: l.pop("author"))
         self.assertIn("author must be a non-empty string", errs)
