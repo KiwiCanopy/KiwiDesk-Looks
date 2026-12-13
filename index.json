@@ -43,6 +43,105 @@
       "wallpaper_url": null
     },
     {
+      "added": "2026-12-13",
+      "author": "Endflux",
+      "auto_tags": [
+        "dark",
+        "glass",
+        "boxed",
+        "rounded",
+        "slim"
+      ],
+      "based_on": null,
+      "built_on": [],
+      "description": "Minimal look with white icons on dark glass. Goes well with most wallpapers.",
+      "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/endflux-clean.json",
+      "downloads": 0,
+      "file": "looks/endflux-clean/look.json",
+      "font_url": null,
+      "id": "endflux-clean",
+      "image": {
+        "kind": "screenshot",
+        "path": "looks/endflux-clean/screenshot.png"
+      },
+      "inspired_by": null,
+      "keywords": [
+        "glass",
+        "dark",
+        "minimalism"
+      ],
+      "kiwidesk_version": "4.2.1",
+      "like_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/discussions/29",
+      "likes": 0,
+      "look_format": 3,
+      "name": "endflux-clean",
+      "needs_fonts": [],
+      "tags": [
+        "dark",
+        "glass",
+        "boxed",
+        "rounded",
+        "slim",
+        "minimal",
+        "calm"
+      ],
+      "updated": "2026-12-13",
+      "version": 1,
+      "wallpaper": null,
+      "wallpaper_url": null
+    },
+    {
+      "added": "2026-12-13",
+      "author": "Endflux",
+      "auto_tags": [
+        "dark",
+        "glass",
+        "boxed",
+        "rounded",
+        "slim"
+      ],
+      "based_on": null,
+      "built_on": [],
+      "description": "white on black minimalism look with icons",
+      "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/endflux-minimal.json",
+      "downloads": 0,
+      "file": "looks/endflux-minimal/look.json",
+      "font_url": null,
+      "id": "endflux-minimal",
+      "image": {
+        "kind": "screenshot",
+        "path": "looks/endflux-minimal/screenshot.png"
+      },
+      "inspired_by": null,
+      "keywords": [
+        "bw",
+        "minimalism",
+        "endflux"
+      ],
+      "kiwidesk_version": "4.2.1",
+      "like_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/discussions/30",
+      "likes": 0,
+      "look_format": 3,
+      "name": "Endflux-Minimal",
+      "needs_fonts": [
+        "Roboto"
+      ],
+      "tags": [
+        "dark",
+        "glass",
+        "boxed",
+        "rounded",
+        "slim",
+        "minimal",
+        "calm",
+        "high-contrast"
+      ],
+      "updated": "2026-12-13",
+      "version": 1,
+      "wallpaper": null,
+      "wallpaper_url": null
+    },
+    {
       "added": "2026-10-28",
       "author": "Maikel Hajiabadi",
       "auto_tags": [
@@ -167,6 +266,51 @@
       ],
       "updated": "2026-11-28",
       "version": 3,
+      "wallpaper": null,
+      "wallpaper_url": null
+    },
+    {
+      "added": "2026-12-13",
+      "author": "etrigan63",
+      "auto_tags": [
+        "dark",
+        "glass",
+        "glow",
+        "rounded",
+        "bottom"
+      ],
+      "based_on": null,
+      "built_on": [],
+      "description": "KiwiDesk look based on TokyoNight Storm",
+      "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/tokyonight-storm.json",
+      "downloads": 0,
+      "file": "looks/tokyonight-storm/look.json",
+      "font_url": null,
+      "id": "tokyonight-storm",
+      "image": {
+        "kind": "preview",
+        "path": "looks/tokyonight-storm/preview.png"
+      },
+      "inspired_by": "tokyo-night",
+      "keywords": [],
+      "kiwidesk_version": "4.1.0",
+      "like_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/discussions/31",
+      "likes": 0,
+      "look_format": 3,
+      "name": "TokyoNight Storm",
+      "needs_fonts": [],
+      "tags": [
+        "dark",
+        "glass",
+        "glow",
+        "rounded",
+        "bottom",
+        "pastel",
+        "cool",
+        "minimal"
+      ],
+      "updated": "2026-12-13",
+      "version": 1,
       "wallpaper": null,
       "wallpaper_url": null
     }
