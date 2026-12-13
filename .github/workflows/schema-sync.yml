@@ -1,10 +1,12 @@
 # Keeps schema/keys.json in step with each KiwiDesk release. The
 # release workflow dispatches `kiwidesk-release` once a release is
 # published; the weekly run is the backstop for a lost dispatch and
-# does nothing while keys.json already names the latest release.
+# checks the latest release's vocabulary itself.
 # The release's own binary prints the vocabulary (`look-schema`);
-# scripts/schema_sync.py merges it. The result is always a pull
-# request for review, never a push to main.
+# scripts/schema_sync.py merges it. A release whose vocabulary is
+# unchanged leaves keys.json as it is and the run ends green with no
+# pull request. A change is always a pull request for review, never
+# a push to main.
 name: Schema sync
 
 on:
@@ -50,11 +52,7 @@ jobs:
             tag="$(gh release view --repo KiwiCanopy/KiwiDesk --json tagName --jq .tagName)"
           fi
           [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $tag"; exit 1; }
-          if [ "$GITHUB_EVENT_NAME" = schedule ] &&
-             jq -r .source schema/keys.json | grep -qF "@$tag "; then
-            echo "keys.json already follows $tag"
-            exit 0
-          fi
+          echo "Checked KiwiDesk $tag" >> "$GITHUB_STEP_SUMMARY"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Get KiwiDesk
         if: steps.release.outputs.tag
@@ -118,6 +116,7 @@ jobs:
         run: |
           if git diff --quiet -- schema; then
             echo "keys.json already matches $TAG"
+            echo "Vocabulary unchanged: no pull request." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           branch="schema-sync/$TAG"
