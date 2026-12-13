@@ -102,6 +102,13 @@ very close to one already here, to one still waiting for review, or
 to one that was removed; that's a
 prompt to look closer, never an automatic verdict.
 
+A look submitted through the form hears back on its issue twice: when
+I merge it, and when the website shows it, with a link to the look on
+the gallery page. The site rebuilds at most hourly once the gallery
+has changed, so going live can take up to a day. A look added by a
+hand-made pull request gets neither comment: the pull request is the
+place to follow it.
+
 By submitting, you share your look under [CC BY 4.0](LICENSE) and
 follow the [code of conduct](CODE_OF_CONDUCT.md).
 
