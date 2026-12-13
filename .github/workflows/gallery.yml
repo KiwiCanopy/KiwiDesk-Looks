@@ -83,3 +83,4 @@ jobs:
         run: |
           gh workflow enable gallery.yml
           gh workflow enable deploy.yml
+          gh workflow enable schema-sync.yml
