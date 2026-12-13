@@ -15,6 +15,11 @@ colour the app no longer lists is dropped, and one with no
 retired_style entry
 is reported, since only a person can say which format retired it.
 
+`source` names the release that last changed the vocabulary. When a
+release's vocabulary merges to what keys.json already holds, the old
+`source` is kept and the file is not written, so the sync opens no
+pull request.
+
 Usage: python3 scripts/schema_sync.py <keys.json> <look-schema.json>
        <tag> [report.md]
        python3 scripts/schema_sync.py --probe <stderr>
@@ -84,13 +89,20 @@ def merge(keys, schema, tag):
     out = {}
     for key, value in keys.items():
         out[key] = value
-    out["source"] = f"KiwiCanopy/KiwiDesk@{tag} (kiwidesk look-schema)"
+    out["source"] = keys.get("source")
     out["look_format"] = schema["look_format"]
     out["style"] = style
     out["colors"] = ordered(keys["colors"], schema["colors"])
     out["automatic_colors"] = ordered(keys["automatic_colors"],
                                       schema["automatic_colors"])
+    if without_source(out) != without_source(keys):
+        out["source"] = f"KiwiCanopy/KiwiDesk@{tag} (kiwidesk look-schema)"
     return out, problems
+
+
+def without_source(keys):
+    """keys.json's content with `source` left out, for comparing."""
+    return {key: value for key, value in keys.items() if key != "source"}
 
 
 def dump(keys):
@@ -151,7 +163,8 @@ def main(argv):
     keys = json.loads(keys_path.read_text())
     schema = json.loads(Path(schema_path).read_text())
     merged, problems = merge(keys, schema, tag)
-    keys_path.write_text(dump(merged))
+    if merged != keys:
+        keys_path.write_text(dump(merged))
     if len(argv) == 4:
         Path(argv[3]).write_text("".join(f"- {p}\n" for p in problems))
     return 0

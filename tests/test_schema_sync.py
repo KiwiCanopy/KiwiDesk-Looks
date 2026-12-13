@@ -48,7 +48,7 @@ def merged(schema=None, keys=None):
 
 
 class MergeTests(unittest.TestCase):
-    def test_unchanged_vocabulary_keeps_the_rules(self):
+    def test_changed_vocabulary_names_the_new_release(self):
         out, problems = merged()
         self.assertEqual(problems, [])
         self.assertEqual(out["look_format"], 6)
@@ -168,6 +168,24 @@ class FileTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(keys.read_text())["look_format"], 6)
             self.assertIn("animations.duration", report.read_text())
+
+    def test_unchanged_vocabulary_keeps_the_source_and_file(self):
+        out, _ = merged()
+        with tempfile.TemporaryDirectory() as tmp:
+            keys = Path(tmp) / "keys.json"
+            schema = Path(tmp) / "schema.json"
+            # Same content as dump() would give, laid out differently:
+            # a no-op sync must not even rewrite the layout.
+            text = json.dumps(out, indent=4) + "\n"
+            keys.write_text(text)
+            schema.write_text(json.dumps(SCHEMA))
+            code = schema_sync.main([str(keys), str(schema), "v1.2.0"])
+            self.assertEqual(code, 0)
+            self.assertEqual(keys.read_text(), text)
+        again, problems = schema_sync.merge(out, SCHEMA, "v1.2.0")
+        self.assertEqual(problems, [])
+        self.assertEqual(again, out)
+        self.assertIn("@v1.1.0 ", again["source"])
 
     def test_main_refuses_a_non_tag(self):
         with tempfile.TemporaryDirectory() as tmp:
