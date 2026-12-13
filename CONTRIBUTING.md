@@ -43,8 +43,11 @@ The file KiwiDesk's **Export…** writes, with your `author` added:
   keeps about half of its settings. `id` is the original's folder when
   it came from this gallery.
 
-Every style path and color must be one `schema/keys.json` lists. A look
-is data only: no Lua, no scripts, no links.
+Every style path and color must be one `schema/keys.json` lists. A path
+under `retired_style` is accepted only in a look written below the format
+that retired it, since KiwiDesk drops it on import. A look is data only:
+no Lua, no scripts, no links, and no wallpaper picture: export without
+the wallpaper and name or link it in `meta.json` instead.
 
 ### meta.json
 

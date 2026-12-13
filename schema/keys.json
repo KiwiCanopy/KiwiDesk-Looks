@@ -1,6 +1,6 @@
 {
-  "source": "KiwiCanopy/KiwiDesk@f188a9f87 (LookKeys, ColorPaletteKeys)",
-  "look_format": 3,
+  "source": "KiwiCanopy/KiwiDesk@5bbad73da (LookKeys, ColorPaletteKeys)",
+  "look_format": 6,
   "style": {
     "kiwishelf.alignment": {"enum": ["start", "center", "end"]},
     "kiwishelf.order": {"enum": ["spaces_first", "apps_first"]},
@@ -14,6 +14,7 @@
     "kiwishelf.border": {"bool": true},
     "kiwishelf.border_width": {"number": [0, 50]},
     "kiwishelf.highlight_width": {"number": [0, 50]},
+    "kiwishelf.handle_thickness": {"number": [2, 6]},
     "kiwishelf.item_gap": {"number": [0, 200]},
     "kiwishelf.glyph_size": {"number": [0, 200]},
     "kiwishelf.font_size": {"number": [0, 200]},
@@ -43,13 +44,17 @@
     "animations.on_window_swap": {"bool": true},
     "animations.on_relayout": {"bool": true},
     "animations.on_state_change": {"bool": true},
-    "animations.duration": {"number": [0, 5000]},
-    "animations.scroll_duration": {"number": [0, 5000]},
     "animations.on_expand": {"bool": true},
     "animations.on_peek": {"bool": true},
-    "animations.expand_duration": {"number": [0, 5000]},
-    "animations.reveal_duration": {"number": [0, 5000]}
+    "animations.on_reveal": {"bool": true}
   },
+  "retired_style": {
+    "animations.duration": {"before": 5, "number": [0, 5000]},
+    "animations.scroll_duration": {"before": 5, "number": [0, 5000]},
+    "animations.expand_duration": {"before": 5, "number": [0, 5000]},
+    "animations.reveal_duration": {"before": 5, "number": [0, 5000]}
+  },
+  "retired_note": "A retired_style key is valid only in a look whose format is below its before; KiwiDesk drops it on import.",
   "colors": [
     "kiwishelf.item_color",
     "kiwishelf.active_item_color",
@@ -60,6 +65,7 @@
     "kiwishelf.border_color",
     "kiwishelf.group_badge_color",
     "kiwishelf.group_badge_text_color",
+    "kiwishelf.handle_color",
     "space_bar.focused_item_color",
     "space_bar.focused_highlight_color",
     "border.focused_color",
@@ -72,7 +78,8 @@
     "sticky.color",
     "floating.color",
     "pocket.color",
-    "space_bar.focused_highlight_color"
+    "space_bar.focused_highlight_color",
+    "kiwishelf.handle_color"
   ],
   "tags": [
     "mono", "serif", "script", "pastel", "vibrant", "warm", "cool",
