@@ -1,0 +1,172 @@
+# Keeps schema/keys.json in step with each KiwiDesk release. The
+# release workflow dispatches `kiwidesk-release` once a release is
+# published; the weekly run is the backstop for a lost dispatch and
+# does nothing while keys.json already names the latest release.
+# The release's own binary prints the vocabulary (`look-schema`);
+# scripts/schema_sync.py merges it. The result is always a pull
+# request for review, never a push to main.
+name: Schema sync
+
+on:
+  repository_dispatch:
+    types: [kiwidesk-release]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "KiwiDesk release tag (blank: the latest)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: schema-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Untrusted text: reaches the shell through env, never ${{ }}.
+      DISPATCHED: ${{ github.event.client_payload.tag || github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pick the release
+        id: release
+        run: |
+          tag="$DISPATCHED"
+          if [ -z "$tag" ]; then
+            tag="$(gh release view --repo KiwiCanopy/KiwiDesk --json tagName --jq .tagName)"
+          fi
+          [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $tag"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = schedule ] &&
+             jq -r .source schema/keys.json | grep -qF "@$tag "; then
+            echo "keys.json already follows $tag"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Get KiwiDesk
+        if: steps.release.outputs.tag
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          # By exact name: a release carries other assets beside it.
+          zip="KiwiDesk-${TAG#v}.zip"
+          gh release download "$TAG" --repo KiwiCanopy/KiwiDesk \
+            --pattern "$zip" --dir "$RUNNER_TEMP/release"
+          ditto -x -k "$RUNNER_TEMP/release/$zip" "$RUNNER_TEMP/app"
+      - name: Read its look vocabulary
+        id: schema
+        if: steps.release.outputs.tag
+        run: |
+          app="$RUNNER_TEMP/app/KiwiDesk.app/Contents/MacOS/KiwiDesk"
+          if [ ! -x "$app" ]; then
+            echo "::error::no KiwiDesk binary at $app"
+            exit 1
+          fi
+          # The verb refuses the extra word with its usage line and
+          # exit 1; a KiwiDesk too old for it sends the verb to a
+          # socket nobody holds, also exit 1. Anything else (a crash,
+          # a binary dyld refuses) fails the run.
+          rc=0
+          probe="$("$app" look-schema --probe 2>&1 >/dev/null)" || rc=$?
+          if [ "$rc" -gt 1 ]; then
+            echo "::error::KiwiDesk did not run (exit $rc): $probe"
+            exit 1
+          fi
+          verdict=0
+          python3 scripts/schema_sync.py --probe "$probe" || verdict=$?
+          if [ "$verdict" = 3 ]; then
+            echo "::notice::this KiwiDesk has no look-schema verb; nothing to sync"
+            exit 0
+          elif [ "$verdict" != 0 ]; then
+            exit 1
+          fi
+          "$app" look-schema > "$RUNNER_TEMP/look-schema.json"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Merge into keys.json
+        if: steps.schema.outputs.ready
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          python3 scripts/schema_sync.py schema/keys.json \
+            "$RUNNER_TEMP/look-schema.json" "$TAG" "$RUNNER_TEMP/problems.md"
+      - name: Check every look
+        id: check
+        if: steps.schema.outputs.ready
+        run: |
+          status=0
+          python3 -m unittest discover tests > "$RUNNER_TEMP/tests.txt" 2>&1 || status=1
+          python3 scripts/lookcheck.py > "$RUNNER_TEMP/lookcheck.txt" 2>&1 || status=1
+          echo "failed=$status" >> "$GITHUB_OUTPUT"
+      - name: Open or update the pull request
+        if: steps.schema.outputs.ready
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          FAILED: ${{ steps.check.outputs.failed }}
+        run: |
+          if git diff --quiet -- schema; then
+            echo "keys.json already matches $TAG"
+            exit 0
+          fi
+          branch="schema-sync/$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add schema/keys.json
+          git commit -m "chore: sync keys.json to KiwiDesk $TAG"
+          git push --force origin "$branch"
+          problems="$RUNNER_TEMP/problems.md"
+          draft=false
+          if [ -s "$problems" ] || [ "$FAILED" = 1 ]; then draft=true; fi
+          {
+            echo "Syncs \`schema/keys.json\` to the look vocabulary KiwiDesk $TAG prints (\`kiwidesk look-schema\`)."
+            echo
+            echo "Number ranges only widen; tags, notes and \`retired_style\` are kept as they were."
+            if [ "$draft" = true ]; then
+              echo
+              echo "**Needs a person before it can land:**"
+              echo
+              cat "$problems"
+              if [ "$FAILED" = 1 ]; then
+                echo
+                echo '<details><summary>lookcheck and tests</summary>'
+                echo
+                echo '```'
+                tail -n 60 "$RUNNER_TEMP/lookcheck.txt" "$RUNNER_TEMP/tests.txt"
+                echo '```'
+                echo
+                echo '</details>'
+              fi
+              echo
+              echo "A path gone without a retired entry needs one in \`retired_style\` (with the format that retired it), a format gate in lookcheck.py, or the looks that use it migrated."
+            fi
+          } > "$RUNNER_TEMP/pr.md"
+          # A pull request opened with GITHUB_TOKEN starts no
+          # pull_request run, so validation is dispatched here.
+          gh workflow run validate.yml --ref "$branch"
+          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/pr.md"
+            if [ "$draft" = true ]; then
+              gh pr ready "$branch" --undo || true
+            else
+              gh pr ready "$branch" || true
+            fi
+          else
+            flags=()
+            if [ "$draft" = true ]; then flags+=(--draft); fi
+            gh pr create --head "$branch" --base main "${flags[@]}" \
+              --title "chore: sync keys.json to KiwiDesk $TAG" \
+              --body-file "$RUNNER_TEMP/pr.md"
+          fi
