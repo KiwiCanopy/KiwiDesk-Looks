@@ -24,7 +24,10 @@ BUILTIN_FONTS = {
     if line.strip()
 }
 # Names KiwiDesk reserves for its bundled looks.
-BUNDLED_NAMES = {"glass", "taskbar", "classic", "tiler", "pill", "sakura"}
+BUNDLED_NAMES = {
+    "glass", "taskbar", "classic", "tiler", "pill", "sakura",
+    "kiwi-11", "kiwios-09",
+}
 # Fonts KiwiDesk resolves itself rather than by family name.
 SYSTEM_FONTS = {"", "System", "System Monospaced", "System Rounded"}
 
