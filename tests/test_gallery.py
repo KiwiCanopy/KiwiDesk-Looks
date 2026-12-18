@@ -189,6 +189,13 @@ class LookcheckTests(unittest.TestCase):
         errs = self.errors(look, ident="tiler")
         self.assertTrue(any("bundled" in e for e in errs), errs)
 
+    def test_6_3_0_bundled_names_are_refused(self):
+        for name, ident in (("Kiwi 11", "kiwi-11"), ("KiwiOS 09", "kiwios-09")):
+            look = copy.deepcopy(LOOK)
+            look["look"]["name"] = name
+            errs = self.errors(look, ident=ident)
+            self.assertTrue(any("bundled" in e for e in errs), (name, errs))
+
     def test_folder_must_match_name(self):
         errs = self.errors(ident="something-else")
         self.assertTrue(any("'dusk'" in e for e in errs), errs)
