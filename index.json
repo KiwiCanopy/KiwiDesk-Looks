@@ -39,7 +39,7 @@
         "minimal",
         "high-contrast"
       ],
-      "updated": "2026-11-09",
+      "updated": "2026-12-18",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -88,7 +88,7 @@
         "minimal",
         "retro"
       ],
-      "updated": "2026-12-13",
+      "updated": "2026-12-18",
       "version": 1,
       "wallpaper": null,
       "wallpaper_url": null
@@ -155,7 +155,7 @@
       "built_on": [],
       "description": "white on black minimalism look with icons",
       "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/endflux-minimal.json",
-      "downloads": 1,
+      "downloads": 2,
       "file": "looks/endflux-minimal/look.json",
       "font_url": null,
       "id": "endflux-minimal",
@@ -228,7 +228,7 @@
         "warm",
         "retro"
       ],
-      "updated": "2026-11-28",
+      "updated": "2026-12-18",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -273,7 +273,7 @@
         "pastel",
         "calm"
       ],
-      "updated": "2026-11-28",
+      "updated": "2026-12-18",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -315,7 +315,7 @@
         "vibrant",
         "neon"
       ],
-      "updated": "2026-11-28",
+      "updated": "2026-12-18",
       "version": 3,
       "wallpaper": null,
       "wallpaper_url": null
@@ -334,7 +334,7 @@
       "built_on": [],
       "description": "KiwiDesk look based on TokyoNight Storm",
       "download_url": "https://github.com/KiwiCanopy/KiwiDesk-Looks/releases/download/looks/tokyonight-storm.json",
-      "downloads": 1,
+      "downloads": 3,
       "file": "looks/tokyonight-storm/look.json",
       "font_url": null,
       "id": "tokyonight-storm",
@@ -360,7 +360,7 @@
         "cool",
         "minimal"
       ],
-      "updated": "2026-12-13",
+      "updated": "2026-12-18",
       "version": 1,
       "wallpaper": null,
       "wallpaper_url": null
