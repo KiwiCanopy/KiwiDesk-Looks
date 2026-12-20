@@ -1,6 +1,6 @@
 {
-  "source": "KiwiCanopy/KiwiDesk@5bbad73da (LookKeys, ColorPaletteKeys)",
-  "look_format": 6,
+  "source": "KiwiCanopy/KiwiDesk@v6.4.0 (kiwidesk look-schema)",
+  "look_format": 8,
   "style": {
     "kiwishelf.alignment": {"enum": ["start", "center", "end"]},
     "kiwishelf.order": {"enum": ["spaces_first", "apps_first"]},
